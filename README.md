@@ -68,8 +68,11 @@ SoundStore simula un kiosco de autoservicio: el cliente navega el catálogo de g
 │       ├── routes/           # Rutas de la API y del panel de administración
 │       ├── views/            # Vistas EJS (panel y plantilla del ticket PDF)
 │       ├── database.js       # Conexión a PostgreSQL con Sequelize
-│       ├── seed.js           # Carga 20 productos de ejemplo
-│       └── crearAdmin.js     # Crea el primer usuario administrador
+│       ├── seed.js           # Carga 20 productos de ejemplo (las guitarras con foto)
+│       ├── crearAdmin.js     # Crea el primer usuario administrador
+│       └── public/
+│           ├── images/       # Logo y fotos de los productos del seed (images/productos)
+│           └── uploads/      # Imágenes que sube el administrador desde el panel
 └── frontend/                 # Catálogo, carrito y ticket
 ```
 
@@ -116,11 +119,24 @@ npm run seed
 node src/crearAdmin.js
 ```
 
+`npm run seed` carga 20 productos (10 guitarras y 10 bajos). Las guitarras vienen con foto, guardada en `backend/src/public/images/productos/`; los bajos quedan sin imagen y se pueden cargar desde el panel (**Dashboard → Editar → Imagen**). Las imágenes que sube el administrador se guardan en `backend/src/public/uploads/`.
+
 - Catálogo: <http://localhost:3000>
 - Panel de administración: <http://localhost:3000/admin/login>
   — usuario `admin@soundstore.com`, contraseña `admin123` (**cambiala** si lo desplegás en algún lado).
 
 > El primer administrador se crea con `crearAdmin.js` porque el alta de usuarios por la API (`POST /api/users/alta`) exige un token, y todavía no existe ningún usuario que pueda obtenerlo.
+
+### Problemas frecuentes
+
+| Síntoma | Causa y solución |
+|---|---|
+| El catálogo aparece vacío | La base no tiene productos: corré `npm run seed`. Podés confirmarlo en <http://localhost:3000/api/product/listar> (si devuelve `[]`, falta el seed). |
+| El catálogo no carga o no hay estilos | Entrá siempre por <http://localhost:3000>. El frontend lo sirve Express: abrir los HTML con doble clic o con Live Server no funciona. |
+| El login del panel dice "Usuario no encontrado" | Todavía no existe el administrador: corré `node src/crearAdmin.js` (usa la misma base que el `.env`). |
+| `password authentication failed` / `database "soundstore" does not exist` | Revisá `DB_PASSWORD` y `DB_NAME` del `.env` y que hayas creado la base. |
+| `ECONNREFUSED` al arrancar | PostgreSQL no está iniciado. |
+| `Cannot find module './src/routes/userRoutes'` | El archivo de rutas de usuario debe llamarse exactamente `userRoutes.js` (Linux distingue mayúsculas). |
 
 ### Probar la API con JWT
 
